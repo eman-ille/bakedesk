@@ -1,0 +1,53 @@
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Nunito:wght@400;700;800&display=swap");
+
+.app { display: flex; min-height: 100vh; background: #fef4f5;
+  font-family: "Nunito", sans-serif; color: #3d1f30; }
+.app * { box-sizing: border-box; margin: 0; }
+
+.side { width: 253px; flex-shrink: 0; position: sticky; top: 0; height: 100vh;
+  display: flex; flex-direction: column; padding: 24px 16px 23px;
+  background: #fff; border-right: 1px solid #f5e2e9; }
+.side-logo { font: 600 27px/34px "Fraunces", serif; color: #c2326f; padding: 0 9px; }
+.side nav { display: flex; flex-direction: column; gap: 6px; margin-top: 22px; }
+.side nav a { padding: 12px 14px; border-radius: 12px; font-weight: 700;
+  font-size: 15px; line-height: 21px; color: #6b3651; text-decoration: none; }
+.side nav a.active { background: #c2326f; color: #fff; }
+.side-user { margin-top: auto; text-align: left; border: 0; cursor: pointer;
+  background: #fef0b7; color: #5c4a10; border-radius: 14px; padding: 11px 12px;
+  font: 400 13px/20px "Nunito", sans-serif; }
+
+.content { flex: 1; min-width: 0; padding: 32px 31px 32px 32px; }
+.content h1 { font: 600 31px/40px "Fraunces", serif; }
+.note { margin-top: 18px; font-size: 14px; line-height: 20px; color: #6b3651; }
+
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 17px; margin-top: 19px; }
+.stat { border-radius: 20px; padding: 20px; min-height: 112px;
+  border: 1px solid #f5dbe3; font-size: 16px; line-height: 22px; }
+.stat strong { display: block; font-weight: 800; font-size: 36px; line-height: 44px;
+  margin-top: 2px; white-space: nowrap; }
+
+.panels { display: grid; grid-template-columns: 553fr 394fr; gap: 17px; margin-top: 20px; }
+.panel { background: #fff; border: 1px solid #f9d9dc; border-radius: 20px;
+  padding: 20px; min-height: 288px; }
+.panel h2 { font-size: 18px; line-height: 26px; font-weight: 800; }
+
+.bars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; margin-top: 15px; }
+.bar-area { height: 180px; display: flex; align-items: flex-end; }
+.bar { width: 100%; border-radius: 10px 10px 0 0; }
+.bar-label { display: block; font-size: 13px; line-height: 18px; margin-top: 8px; }
+
+.alert { margin-top: 12px; padding: 11px 12px; border-radius: 12px;
+  font-size: 16px; line-height: 23px; }
+.alert:first-of-type { margin-top: 11px; }
+
+@media (max-width: 1000px) {
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  .panels { grid-template-columns: 1fr; }
+}
+@media (max-width: 700px) {
+  .app { flex-direction: column; }
+  .side { width: 100%; height: auto; position: static; }
+  .side nav { flex-direction: row; flex-wrap: wrap; }
+  .side-user { margin-top: 12px; }
+  .content { padding: 20px 16px; }
+}

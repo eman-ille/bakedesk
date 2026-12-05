@@ -14,7 +14,7 @@ export default function Login() {
     setError("");
     try {
       localStorage.setItem("token", await login(email, password));
-      navigate("/orders");
+      navigate("/dashboard");
     } catch (err) {
       setError(err.response?.data?.error || "Cannot reach the server");
     }
