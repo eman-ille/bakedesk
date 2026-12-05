@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { login } from "../api.js";
+import "./Login.css";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -13,27 +14,41 @@ export default function Login() {
     setError("");
     try {
       localStorage.setItem("token", await login(email, password));
-      navigate("/orders");
+      navigate("/dashboard");
     } catch (err) {
       setError(err.response?.data?.error || "Cannot reach the server");
     }
   }
 
-  const input = "w-full rounded border border-gray-300 p-2";
-
   return (
-    <div className="flex min-h-screen items-center justify-center bg-orange-50 p-4">
-      <form onSubmit={handleSubmit} className="w-full max-w-sm space-y-4 rounded-xl bg-white p-6 shadow">
-        <h1 className="text-2xl font-bold text-orange-600">BakeDesk</h1>
-        <input className={input} type="email" placeholder="Email" required
-          value={email} onChange={(e) => setEmail(e.target.value)} />
-        <input className={input} type="password" placeholder="Password" required
-          value={password} onChange={(e) => setPassword(e.target.value)} />
-        {error && <p className="text-sm text-red-600">{error}</p>}
-        <button className="w-full rounded bg-orange-500 p-2 font-semibold text-white hover:bg-orange-600">
-          Log in
-        </button>
-      </form>
+    <div className="login">
+      <section className="login-brand">
+        <h1>BakeDesk</h1>
+        <p>Every cake order, in one cozy inbox. You approve, we bake.</p>
+        <div className="login-chips">
+          <span style={{ background: "#cdefdf" }}>WhatsApp</span>
+          <span style={{ background: "#e6d9fd" }}>Website chat</span>
+          <span style={{ background: "#fcd9c9" }}>Baking plan</span>
+        </div>
+      </section>
+
+      <main className="login-side">
+        <form className="login-card" onSubmit={handleSubmit}>
+          <h2>Welcome back</h2>
+          <label>
+            Email
+            <input type="email" placeholder="owner@bakery.com" required
+              value={email} onChange={(e) => setEmail(e.target.value)} />
+          </label>
+          <label>
+            Password
+            <input type="password" placeholder="Your password" required
+              value={password} onChange={(e) => setPassword(e.target.value)} />
+          </label>
+          {error && <p className="login-error">{error}</p>}
+          <button>Log in</button>
+        </form>
+      </main>
     </div>
   );
 }
