@@ -7,3 +7,8 @@ export const mockOrders = [
   { _id: "3", customer: { name: "Hina" }, items: [{ name: "Vanilla Cake", weightKg: 1.5 }],
     deliveryTime: "2026-12-08T18:00:00", status: "ready", total: 3300 },
 ];
+export const mockMenu = [
+  { _id: "1", name: "Chocolate Cake", basePricePerKg: 2500, flavours: ["chocolate"] },
+  { _id: "2", name: "Vanilla Cake", basePricePerKg: 2200, flavours: ["vanilla"] },
+  { _id: "3", name: "Red Velvet", basePricePerKg: 2800, flavours: ["red velvet"] },
+];

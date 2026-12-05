@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { getOrders } from "../api.js";
 
 export default function Orders() {
@@ -26,7 +26,10 @@ export default function Orders() {
       <div className="mx-auto max-w-2xl">
         <div className="mb-4 flex items-center justify-between">
           <h1 className="text-2xl font-bold text-orange-600">Orders</h1>
-          <button onClick={logout} className="text-sm underline">Log out</button>
+          <div className="flex gap-4">
+  <Link to="/menu" className="text-sm underline">Menu</Link>
+  <button onClick={logout} className="text-sm underline">Log out</button>
+</div>
         </div>
         {message && <p>{message}</p>}
         {orders.map((o) => (
