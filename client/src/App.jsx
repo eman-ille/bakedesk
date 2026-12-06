@@ -3,6 +3,7 @@ import Login from "./pages/Login.jsx";
 import Layout from "./pages/Layout.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
 import Approvals from "./pages/Approvals.jsx";
+import Orders from "./pages/Orders.jsx";
 import ProtectedRoute from "./ProtectedRoute.jsx";
 
 const soon = (title) => <h1>{title}: coming soon</h1>;
@@ -17,7 +18,7 @@ export default function App() {
         <Route element={<ProtectedRoute><Layout /></ProtectedRoute>}>
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/approvals" element={<Approvals />} />
-          <Route path="/orders" element={soon("Orders")} />
+          <Route path="/orders" element={<Orders />} />
           <Route path="/plan" element={soon("Baking plan")} />
           <Route path="/assistant" element={soon("Assistant")} />
         </Route>

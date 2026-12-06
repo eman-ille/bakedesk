@@ -1,0 +1,15 @@
+.tabs { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 19px; }
+.tabs button { height: 39px; padding: 0 20px; border-radius: 99px; cursor: pointer;
+  background: #fff; color: #3d1f30; border: 1px solid #f3e3ea;
+  font: 800 16px "Nunito", sans-serif; }
+.tabs button.on { background: #c2326f; border-color: #c2326f; color: #fff; }
+
+.table-card { margin-top: 20px; background: #fff; border: 1px solid #f9d9dc;
+  border-radius: 20px; padding: 6px 20px 10px; overflow-x: auto; }
+.table-card table { font: inherit; color: inherit; width: 100%; border-collapse: collapse; min-width: 640px; }
+.table-card th { text-align: left; font-weight: 800; font-size: 16px; color: #6b3651;
+  padding: 16px 8px 12px; border-bottom: 1px solid #f3e3ea; }
+.table-card td { padding: 11px 8px; font-size: 16px; border-bottom: 1px solid #f9e3ea; }
+.table-card tr:last-child td { border-bottom: 0; }
+.pill { display: inline-block; padding: 6px 12px; border-radius: 99px; }
+.empty { padding: 24px 8px; color: #6b3651; }
