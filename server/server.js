@@ -8,6 +8,7 @@ import { auth } from "./middleware/auth.js";
 import menuRoutes from "./routes/menu.js";
 import ingredientRoutes from "./routes/ingredients.js";
 import recipeRoutes from "./routes/recipes.js";
+import orderRoutes from "./routes/orders.js";
 
 const app = express();
 
@@ -21,6 +22,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/menu", menuRoutes);
 app.use("/api/ingredients", ingredientRoutes);
 app.use("/api/recipes", recipeRoutes);
+app.use("/api/orders", orderRoutes);
 
 app.get("/api/health", (req, res) => {
   res.json({ status: "ok" });
