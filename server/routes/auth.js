@@ -1,50 +1,48 @@
 import { Router } from "express";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
+import { auth, onlyOwner } from "../middleware/auth.js";
 import User from "../models/User.js";
 
 const router = Router();
 
 // REGISTER API
-router.post("/register", async (req, res) => {
-  try {
-    const { name, email, password, role } = req.body;
 
-    // Check required fields
-    if (!name || !email || !password) {
-      return res.status(400).json({
-        error: "Please provide all required fields"
-      });
-    }
+// REGISTER API - Only an existing owner can register users
+router.post("/register", auth, onlyOwner, async (req, res) => {
+  const { name, email, password, role } = req.body;
 
-    // Check if user already exists
-    const existingUser = await User.findOne({ email });
-
-    if (existingUser) {
-      return res.status(409).json({
-        error: "Email already registered"
-      });
-    }
-
-    // Hash password
-    const hash = await bcrypt.hash(password, 10);
-
-    // Create user
-    const user = await User.create({
-      name,
-      email,
-      password: hash,
-      role: role || "baker"
+  if (!name || !email || !password) {
+    return res.status(400).json({
+      error: "Please provide all required fields"
     });
-
-    res.status(201).json({
-      message: "User registered successfully",
-      id: user._id
-    });
-
-  } catch (error) {
-    res.status(500).json({ error: "Registration failed" });
   }
+
+  if (password.length < 8) {
+    return res.status(400).json({
+      error: "Password must be at least 8 characters"
+    });
+  }
+
+  if (await User.findOne({ email })) {
+    return res.status(409).json({
+      error: "Email already registered"
+    });
+  }
+
+  const hash = await bcrypt.hash(password, 10);
+
+  const user = await User.create({
+    name,
+    email,
+    password: hash,
+    role: role === "owner" ? "owner" : "baker"
+  });
+
+  res.status(201).json({
+    message: "User registered successfully",
+    id: user._id
+  });
 });
 
 

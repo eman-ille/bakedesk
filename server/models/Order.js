@@ -39,13 +39,22 @@ const orderSchema = new mongoose.Schema({
   },
 
   total: Number,
+
   advancePaid: {
     type: Number,
     default: 0
   },
 
+  advanceDue: {
+    type: Number,
+    default: 0
+  },
+
+  chatwootConversationId: Number,
+
   source: String,
   rawMessage: String
-});
+
+}, { timestamps: true });
 
 export default mongoose.model("Order", orderSchema);
