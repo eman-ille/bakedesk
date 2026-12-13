@@ -6,6 +6,7 @@ import Approvals from "./pages/Approvals.jsx";
 import Orders from "./pages/Orders.jsx";
 import Plan from "./pages/Plan.jsx";
 import Assistant from "./pages/Assistant.jsx";
+import Menu from "./pages/Menu.jsx";
 import ProtectedRoute from "./ProtectedRoute.jsx";
 
 export default function App() {
@@ -20,6 +21,7 @@ export default function App() {
           <Route path="/approvals" element={<Approvals />} />
           <Route path="/orders" element={<Orders />} />
           <Route path="/plan" element={<Plan />} />
+          <Route path="/menu" element={<Menu />} />
           <Route path="/assistant" element={<Assistant />} />
         </Route>
 

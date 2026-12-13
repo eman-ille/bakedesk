@@ -57,3 +57,29 @@ export async function getPlan() {
   const res = await http.get("/planning/tomorrow");
   return res.data;
 }
+
+// All ingredients with their stock levels
+export async function getIngredients() {
+  if (USE_MOCK) {
+    return [
+      { _id: "i1", name: "Flour", unit: "g", stock: 5000, lowStockLevel: 1000 },
+      { _id: "i2", name: "Cocoa Powder", unit: "g", stock: 150, lowStockLevel: 200 },
+    ];
+  }
+  const res = await http.get("/ingredients");
+  return res.data;
+}
+
+// Adds a new cake to the menu (owner only)
+export async function addCake(cake) {
+  if (USE_MOCK) return { _id: String(Date.now()), ...cake };
+  const res = await http.post("/menu", cake);
+  return res.data;
+}
+
+// Sets an ingredient's stock to a new amount (owner only)
+export async function updateStock(id, stock) {
+  if (USE_MOCK) return { _id: id, stock };
+  const res = await http.put("/ingredients/" + id, { stock });
+  return res.data;
+}

@@ -6,6 +6,7 @@ const links = [
   ["/approvals", "Approvals"],
   ["/orders", "Orders"],
   ["/plan", "Baking plan"],
+  ["/menu", "Menu and stock"],
   ["/assistant", "Assistant"],
 ];
 

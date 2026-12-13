@@ -1,0 +1,22 @@
+.m-row { display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: #fef4f5;
+  font-size: 16px; line-height: 22px; }
+.m-row small { display: block; font-size: 13px; line-height: 18px; color: #6b3651; }
+.m-row.m-low { background: #fdd8c6; }
+.m-price { font-weight: 800; white-space: nowrap; }
+.m-stock { display: flex; align-items: center; gap: 8px; }
+.m-stock span { font-weight: 800; white-space: nowrap; }
+.m-stock input { width: 72px; height: 36px; padding: 0 8px; border: 1px solid #e9bccb;
+  border-radius: 10px; font: 400 14px Arial, sans-serif; color: #3d1f30; }
+.m-stock button { height: 36px; padding: 0 14px; border: 0; border-radius: 10px;
+  background: #c2326f; color: #fff; cursor: pointer; font: 800 14px "Nunito", sans-serif; }
+.m-form { margin-top: 20px; padding-top: 16px; border-top: 1px solid #f3e3ea;
+  display: flex; flex-direction: column; gap: 10px; }
+.m-form h3 { font-size: 16px; line-height: 22px; font-weight: 800; }
+.m-form input { height: 43px; padding: 0 12px; border: 1px solid #e9bccb; border-radius: 12px;
+  font: 400 15px Arial, sans-serif; color: #3d1f30; }
+.m-form input:focus, .m-stock input:focus { outline: 2px solid #c2326f; }
+.m-form button { height: 45px; border: 0; border-radius: 12px; background: #c2326f; color: #fff;
+  cursor: pointer; font: 800 15px "Nunito", sans-serif; }
+.m-form button:hover, .m-stock button:hover { background: #a92a60; }
+@media (max-width: 700px) { .m-row { flex-direction: column; align-items: flex-start; } }
