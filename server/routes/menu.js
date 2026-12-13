@@ -12,9 +12,10 @@ const base = z.object({
   imageUrl: z.string().url(),
 });
 
-export const createMenuSchema = base.partial().required({
-  name: true,
-  basePricePerKg: true
+const menuSchema = z.object({
+  name: z.string().min(2),
+  basePricePerKg: z.number().positive(),
+  flavours: z.array(z.string()).optional()
 });
 
 export const updateMenuSchema = base.partial();
@@ -28,7 +29,7 @@ router.get("/", auth, async (req, res) => {
 
 // CREATE
 router.post("/", auth, onlyOwner, async (req, res) => {
-  const data = createMenuSchema.parse(req.body);
+  const data = menuSchema.parse(req.body);
 
   const item = await MenuItem.create(data);
   res.status(201).json(item);

@@ -9,6 +9,8 @@ import menuRoutes from "./routes/menu.js";
 import ingredientRoutes from "./routes/ingredients.js";
 import recipeRoutes from "./routes/recipes.js";
 import orderRoutes from "./routes/orders.js";
+import capacityRoutes from "./routes/capacity.js";
+import planningRoutes from "./routes/planning.js";
 
 const app = express();
 
@@ -23,7 +25,8 @@ app.use("/api/menu", menuRoutes);
 app.use("/api/ingredients", ingredientRoutes);
 app.use("/api/recipes", recipeRoutes);
 app.use("/api/orders", orderRoutes);
-
+app.use("/api/capacity", capacityRoutes);
+app.use("/api/planning", planningRoutes);
 app.get("/api/health", (req, res) => {
   res.json({ status: "ok" });
   console.log("Health check OK");
