@@ -1,47 +1,63 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { getPlan } from "../api.js";
 import "./Plan.css";
 
-// Sample data for now. Later this comes from Eman's API (GET /api/planning/tomorrow).
-const warning = "Warning: 22 kg booked, capacity is 20 kg. Low stock: Cocoa powder.";
+const slotColors = ["#f9d9dc", "#e6d9fd", "#cdefdf"];
 
-// time, what, colour
-const slots = [
-  ["11:00 am", "Vanilla 1.5 kg, Sara", "#f9d9dc"],
-  ["2:00 pm", "Red velvet 3 kg, Ali", "#e6d9fd"],
-  ["5:00 pm", "Chocolate 2 kg, Hina", "#cdefdf"],
-];
-
-// name, amount ("low" means low stock)
-const ingredients = [
-  ["Flour", "2,600 g"],
-  ["Butter", "1,200 g"],
-  ["Cocoa powder", "low"],
-];
+function formatTime(value) {
+  return new Date(value).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+}
 
 export default function Plan() {
+  const [plan, setPlan] = useState(null);
+  const [error, setError] = useState("");
   const [sent, setSent] = useState(false);
+
+  useEffect(() => {
+    getPlan()
+      .then(setPlan)
+      .catch((err) => setError(err.response?.data?.error || "Could not load the baking plan"));
+  }, []);
+
+  if (error) return <p className="note" style={{ color: "#b00020" }}>{error}</p>;
+  if (!plan) return <p className="note">Loading baking plan...</p>;
+
+  const needed = plan.shopping.filter((s) => s.needed > 0);
+  const hasWarnings = plan.warnings.length > 0;
 
   return (
     <>
       <h1>Tomorrow's baking plan</h1>
-      <div className="warning">{warning}</div>
+      <p className="note">{plan.date}: {plan.usedKg} kg booked of {plan.maxKg} kg</p>
+
+      <div className="warning" style={hasWarnings ? undefined : { background: "#cdefdf" }}>
+        {hasWarnings ? "Warning: " + plan.warnings.join(". ") : "No warnings for tomorrow."}
+      </div>
 
       <div className="plan-grid">
         <section className="panel">
           <h2>Orders by time</h2>
-          {slots.map(([time, what, color]) => (
-            <div key={time} className="slot" style={{ background: color }}>
-              <b>{time}</b> {what}
+          {plan.orders.length === 0 && <p className="note">No orders tomorrow.</p>}
+          {plan.orders.map((o, i) => (
+            <div key={o._id} className="slot" style={{ background: slotColors[i % 3] }}>
+              <b>{o.deliveryTime ? formatTime(o.deliveryTime) : "No time"}</b>{" "}
+              {(o.items || []).map((it) => `${it.name || "Cake"} ${it.weightKg} kg`).join(", ")}
+              {o.customer?.name ? ", " + o.customer.name : ""}
             </div>
           ))}
         </section>
 
         <section className="panel">
           <h2>Ingredients needed</h2>
-          {ingredients.map(([name, amount]) => (
-            <div key={name} className={amount === "low" ? "ing low" : "ing"}>
-              <span>{name}</span>
-              <b>{amount === "low" ? "Low stock" : amount}</b>
+          {needed.length === 0 && <p className="note">Nothing needed yet.</p>}
+          {needed.map((s) => (
+            <div key={s.ingredient} className={s.shortage > 0 ? "ing low" : "ing"}>
+              <span>{s.ingredient}</span>
+              <b>
+                {s.shortage > 0
+                  ? `Low stock: need ${s.needed.toLocaleString()}, have ${s.available.toLocaleString()} ${s.unit}`
+                  : `${s.needed.toLocaleString()} ${s.unit}`}
+              </b>
             </div>
           ))}
           {sent ? (

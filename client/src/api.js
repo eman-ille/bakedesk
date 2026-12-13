@@ -34,3 +34,26 @@ export async function getMenu() {
 }
 
 
+
+// Tomorrow's baking plan: orders, kg booked, ingredients and warnings
+export async function getPlan() {
+  if (USE_MOCK) {
+    return {
+      date: "2026-12-14",
+      usedKg: 6.5,
+      maxKg: 20,
+      warnings: ["Low stock: Cocoa powder need 900, have 400"],
+      orders: [
+        { _id: "1", customer: { name: "Sara" }, deliveryTime: "2026-12-14T11:00:00+05:00", items: [{ name: "Vanilla Cake", weightKg: 1.5 }] },
+        { _id: "2", customer: { name: "Ali" }, deliveryTime: "2026-12-14T14:00:00+05:00", items: [{ name: "Red Velvet", weightKg: 3 }] },
+        { _id: "3", customer: { name: "Hina" }, deliveryTime: "2026-12-14T17:00:00+05:00", items: [{ name: "Chocolate Cake", weightKg: 2 }] },
+      ],
+      shopping: [
+        { ingredient: "Flour", unit: "g", needed: 2600, available: 10000, shortage: 0 },
+        { ingredient: "Cocoa powder", unit: "g", needed: 900, available: 400, shortage: 500 },
+      ],
+    };
+  }
+  const res = await http.get("/planning/tomorrow");
+  return res.data;
+}
