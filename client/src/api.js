@@ -83,3 +83,18 @@ export async function updateStock(id, stock) {
   const res = await http.put("/ingredients/" + id, { stock });
   return res.data;
 }
+
+// Draft orders waiting for the owner to approve
+export async function getDrafts() {
+  if (USE_MOCK) return mockOrders.filter((o) => o.status === "draft");
+  const res = await http.get("/orders", { params: { status: "draft" } });
+  return res.data;
+}
+
+// Moves an order to a new status, e.g. "confirmed" or "cancelled"
+export async function updateOrderStatus(id, status) {
+  if (USE_MOCK) return { _id: id, status };
+  const res = await http.patch("/orders/" + id + "/status", { status });
+  return res.data;
+}
+
