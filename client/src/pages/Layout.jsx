@@ -4,6 +4,7 @@ import "./Layout.css";
 const links = [
   ["/dashboard", "Dashboard"],
   ["/approvals", "Approvals"],
+  ["/messages", "Messages"],
   ["/orders", "Orders"],
   ["/plan", "Baking plan"],
   ["/menu", "Menu and stock"],

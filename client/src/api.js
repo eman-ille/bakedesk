@@ -98,3 +98,34 @@ export async function updateOrderStatus(id, status) {
   return res.data;
 }
 
+// Drafted payment reminders waiting for the owner
+export async function getMessages() {
+  if (USE_MOCK) {
+    return [
+      { _id: "m1", customerName: "Ali", type: "advance_due", amount: 2500,
+        text: "Assalam o alaikum Ali, your cake order is confirmed. Please send the advance of Rs 2,500 so we can start baking. Thank you!" },
+    ];
+  }
+  const res = await http.get("/messages");
+  return res.data;
+}
+
+// Asks the server to draft reminders for orders that need one
+export async function generateMessages() {
+  if (USE_MOCK) return { created: 0 };
+  const res = await http.post("/messages/generate");
+  return res.data;
+}
+
+export async function sendMessage(id) {
+  if (USE_MOCK) return { _id: id, status: "sent" };
+  const res = await http.post("/messages/" + id + "/send");
+  return res.data;
+}
+
+export async function skipMessage(id) {
+  if (USE_MOCK) return { _id: id, status: "skipped" };
+  const res = await http.post("/messages/" + id + "/skip");
+  return res.data;
+}
+
