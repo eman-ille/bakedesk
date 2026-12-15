@@ -129,3 +129,10 @@ export async function skipMessage(id) {
   return res.data;
 }
 
+// Ask the owner chatbot a question. Returns the answer text.
+export async function askAssistant(question) {
+  if (USE_MOCK) return "(Demo mode) Turn off VITE_USE_MOCK to get real answers.";
+  const res = await http.post("/assistant", { question });
+  return res.data.answer;
+}
+
