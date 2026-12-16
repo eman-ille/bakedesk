@@ -98,7 +98,6 @@ export async function updateOrderStatus(id, status) {
   return res.data;
 }
 
-<<<<<<< HEAD
 
 export async function getOrdersBy(params = {}) {
   if (USE_MOCK) {
@@ -126,11 +125,6 @@ export async function getSummary() {
   return (await http.get("/dashboard/summary")).data;
 }
 
-export async function askAssistant(question) {
-  return (await http.post("/assistant", { question })).data.answer;
-}
-
-
 export async function createMenuItem(data) {
   const res = await http.post("/menu", data);
   return res.data;
@@ -151,7 +145,6 @@ export async function createOrder(data) {
   const res = await http.post("/orders", data);
   return res.data;
 }
-=======
 // Drafted payment reminders waiting for the owner
 export async function getMessages() {
   if (USE_MOCK) {
@@ -190,4 +183,3 @@ export async function askAssistant(question) {
   return res.data.answer;
 }
 
->>>>>>> 0483ba9636bb759f21ebc918f7f11b4f6b17a010

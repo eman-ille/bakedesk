@@ -86,8 +86,7 @@ export async function askGemini(question, facts, apiKey) {
     }),
     signal: AbortSignal.timeout(40000),
   });
-  if (!res.ok) throw new Error("Gemini returned " + res.status);
-  const data = await res.json();
+  if (!res.ok) throw new Error("Gemini returned " + res.status + ": " + (await res.text()));  const data = await res.json();
   const text = data?.candidates?.[0]?.content?.parts?.map((p) => p.text).join("").trim();
   if (!text) throw new Error("Gemini returned no text");
   return text;
