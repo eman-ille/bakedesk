@@ -5,6 +5,7 @@ const links = [
   ["/dashboard", "Dashboard"],
   ["/menu", "Menu"],
   ["/approvals", "Approvals"],
+  ["/messages", "Messages"],
   ["/orders", "Orders"],
   ["/plan", "Baking plan"],
   ["/menu", "Menu and stock"],

@@ -52,6 +52,13 @@ const orderSchema = new mongoose.Schema({
 
   chatwootConversationId: Number,
 
+  lastReminderAt: Date,
+
+  remindersStopped: {
+    type: Boolean,
+    default: false
+  },
+
   source: String,
   rawMessage: String
 

@@ -98,6 +98,7 @@ export async function updateOrderStatus(id, status) {
   return res.data;
 }
 
+<<<<<<< HEAD
 
 export async function getOrdersBy(params = {}) {
   if (USE_MOCK) {
@@ -150,3 +151,43 @@ export async function createOrder(data) {
   const res = await http.post("/orders", data);
   return res.data;
 }
+=======
+// Drafted payment reminders waiting for the owner
+export async function getMessages() {
+  if (USE_MOCK) {
+    return [
+      { _id: "m1", customerName: "Ali", type: "advance_due", amount: 2500,
+        text: "Assalam o alaikum Ali, your cake order is confirmed. Please send the advance of Rs 2,500 so we can start baking. Thank you!" },
+    ];
+  }
+  const res = await http.get("/messages");
+  return res.data;
+}
+
+// Asks the server to draft reminders for orders that need one
+export async function generateMessages() {
+  if (USE_MOCK) return { created: 0 };
+  const res = await http.post("/messages/generate");
+  return res.data;
+}
+
+export async function sendMessage(id) {
+  if (USE_MOCK) return { _id: id, status: "sent" };
+  const res = await http.post("/messages/" + id + "/send");
+  return res.data;
+}
+
+export async function skipMessage(id) {
+  if (USE_MOCK) return { _id: id, status: "skipped" };
+  const res = await http.post("/messages/" + id + "/skip");
+  return res.data;
+}
+
+// Ask the owner chatbot a question. Returns the answer text.
+export async function askAssistant(question) {
+  if (USE_MOCK) return "(Demo mode) Turn off VITE_USE_MOCK to get real answers.";
+  const res = await http.post("/assistant", { question });
+  return res.data.answer;
+}
+
+>>>>>>> 0483ba9636bb759f21ebc918f7f11b4f6b17a010
