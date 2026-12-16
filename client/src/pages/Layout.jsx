@@ -3,6 +3,7 @@ import "./Layout.css";
 
 const links = [
   ["/dashboard", "Dashboard"],
+  ["/menu", "Menu"],
   ["/approvals", "Approvals"],
   ["/orders", "Orders"],
   ["/plan", "Baking plan"],
@@ -10,13 +11,38 @@ const links = [
   ["/assistant", "Assistant"],
 ];
 
+
+function getUserRole() {
+  try {
+    const token = localStorage.getItem("token");
+
+    if (!token) return "Guest";
+
+    const payload = JSON.parse(
+      atob(
+        token.split(".")[1]
+          .replace(/-/g, "+")
+          .replace(/_/g, "/")
+      )
+    );
+
+    return payload.role || "User";
+  } catch {
+    return "User";
+  }
+}
+
+
 export default function Layout() {
   const navigate = useNavigate();
 
   function logout() {
     localStorage.removeItem("token");
     navigate("/login");
+
   }
+  
+  const role = getUserRole();
 
   return (
     <div className="app">
@@ -28,7 +54,7 @@ export default function Layout() {
           ))}
         </nav>
         <button className="side-user" onClick={logout} title="Click to log out">
-          Signed in as Owner
+          Signed in as {role.charAt(0).toUpperCase() + role.slice(1)}
         </button>
       </aside>
       <main className="content">

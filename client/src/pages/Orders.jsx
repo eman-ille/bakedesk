@@ -1,7 +1,22 @@
 
 import { useState, useEffect } from "react";
-import { getOrders } from "../api.js";
+import {
+  getOrders,
+  getMenu,
+  createOrder,
+  setOrderStatus
+} from "../api.js";
 import "./Orders.css";
+
+const statuses = [
+  "draft",
+  "confirmed",
+  "advance_received",
+  "ready",
+  "balance_due",
+  "completed",
+  "cancelled"
+];
 
 const statusStyle = {
   draft: ["Draft", "#e6d9fd"],
@@ -10,44 +25,220 @@ const statusStyle = {
   ready: ["Ready", "#cdefdf"],
   balance_due: ["Balance due", "#fdd8c6"],
   completed: ["Completed", "#cdefdf"],
-  cancelled: ["Cancelled", "#eeeeee"],
+  cancelled: ["Cancelled", "#eeeeee"]
 };
 
 const tabs = [
   ["All", null],
   ["Draft", "draft"],
   ["Confirmed", "confirmed"],
-  ["Balance due", "balance_due"],
+  ["Balance due", "balance_due"]
 ];
 
 export default function Orders() {
   const [orders, setOrders] = useState([]);
+  const [cakes, setCakes] = useState([]);
   const [filter, setFilter] = useState(null);
-  const [error, setError] = useState("");
+
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [formError, setFormError] = useState("");
+
+  const [customer, setCustomer] = useState("");
+  const [phone, setPhone] = useState("");
+  const [cakeId, setCakeId] = useState("");
+  const [weightKg, setWeightKg] = useState("");
+  const [deliveryTime, setDeliveryTime] = useState("");
+  const [address, setAddress] = useState("");
+
+  const [saving, setSaving] = useState(false);
+
+  async function loadData() {
+    try {
+      setError("");
+
+      const [orderData, menuData] = await Promise.all([
+        getOrders(),
+        getMenu()
+      ]);
+
+      setOrders(orderData);
+      setCakes(menuData);
+    } catch (err) {
+      setError(
+        err.response?.data?.error || "Could not load orders"
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
 
   useEffect(() => {
-    async function loadOrders() {
-      try {
-        const data = await getOrders();
-        setOrders(data);
-      } catch (err) {
-        setError(err.response?.data?.error || "Could not load orders");
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    loadOrders();
+    loadData();
   }, []);
 
+  async function handleCreateOrder(e) {
+    e.preventDefault();
+    setFormError("");
+
+    if (!cakeId) {
+      setFormError("Please select a cake");
+      return;
+    }
+
+    try {
+      setSaving(true);
+
+      await createOrder({
+        customer: {
+          name: customer,
+          phone
+        },
+        items: [
+          {
+            menuItem: cakeId,
+            weightKg: Number(weightKg)
+          }
+        ],
+        deliveryTime,
+        address
+      });
+
+      setCustomer("");
+      setPhone("");
+      setCakeId("");
+      setWeightKg("");
+      setDeliveryTime("");
+      setAddress("");
+
+      await loadData();
+
+    } catch (err) {
+      setFormError(
+        err.response?.data?.error || "Could not create order"
+      );
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleStatusChange(id, newStatus) {
+    setError("");
+
+    try {
+      const updatedOrder = await setOrderStatus(id, newStatus);
+
+      setOrders(previous =>
+        previous.map(order =>
+          order._id === id ? updatedOrder : order
+        )
+      );
+
+    } catch (err) {
+      setError(
+        err.response?.data?.error || "Could not update order status"
+      );
+    }
+  }
+
   const shown = filter
-    ? orders.filter((o) => o.status === filter)
+    ? orders.filter(order => order.status === filter)
     : orders;
 
   return (
     <>
       <h1>Orders</h1>
+
+      {/* NEW ORDER FORM */}
+      <div className="table-card" style={{ marginBottom: "25px", padding: "20px" }}>
+        <h2>New Customer Order</h2>
+
+        {formError && (
+          <p className="login-error">{formError}</p>
+        )}
+
+        
+      <form onSubmit={handleCreateOrder} className="order-form">
+
+        <div className="form-field">
+          <label>Customer name</label>
+          <input
+            value={customer}
+            onChange={e => setCustomer(e.target.value)}
+            placeholder="Customer name"
+            required
+          />
+        </div>
+
+        <div className="form-field">
+          <label>Phone</label>
+          <input
+            value={phone}
+            onChange={e => setPhone(e.target.value)}
+            placeholder="Phone number"
+            required
+          />
+        </div>
+
+        <div className="form-field">
+          <label>Select cake</label>
+          <select
+            value={cakeId}
+            onChange={e => setCakeId(e.target.value)}
+            required
+          >
+            <option value="">Choose a cake</option>
+            {cakes.map(cake => (
+              <option key={cake._id} value={cake._id}>
+                {cake.name} - Rs {cake.basePricePerKg}/kg
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="form-field">
+          <label>Weight (kg)</label>
+          <input
+            type="number"
+            min="0.1"
+            step="0.1"
+            value={weightKg}
+            onChange={e => setWeightKg(e.target.value)}
+            placeholder="Example: 2"
+            required
+          />
+        </div>
+
+        <div className="form-field">
+          <label>Delivery date and time</label>
+          <input
+            type="datetime-local"
+            value={deliveryTime}
+            onChange={e => setDeliveryTime(e.target.value)}
+            required
+          />
+        </div>
+
+        <div className="form-field full-width">
+          <label>Delivery address</label>
+          <textarea
+            value={address}
+            onChange={e => setAddress(e.target.value)}
+            placeholder="Customer delivery address"
+            required
+          />
+        </div>
+
+        <button type="submit" disabled={saving} className="order-submit">
+          {saving ? "Saving..." : "Create Order"}
+        </button>
+
+      </form>
+
+      </div>
+
+      {/* ORDER LIST */}
+      <h2>All Orders</h2>
 
       <div className="tabs">
         {tabs.map(([label, value]) => (
@@ -62,7 +253,10 @@ export default function Orders() {
       </div>
 
       {loading && <p>Loading orders...</p>}
-      {error && <p className="login-error">{error}</p>}
+
+      {error && (
+        <p className="login-error">{error}</p>
+      )}
 
       {!loading && !error && (
         <div className="table-card">
@@ -74,32 +268,34 @@ export default function Orders() {
                 <th>Delivery</th>
                 <th>Total</th>
                 <th>Status</th>
+                <th>Update status</th>
               </tr>
             </thead>
 
             <tbody>
-              {shown.map((o) => {
-                const cake = (o.items || [])
-                  .map((item) =>
+              {shown.map(order => {
+                const cake = (order.items || [])
+                  .map(item =>
                     `${item.name || item.flavour || "Cake"}, ${item.weightKg} kg`
                   )
                   .join(", ");
 
-                const status = statusStyle[o.status] || [
-                  o.status,
-                  "#eeeeee",
+                const status = statusStyle[order.status] || [
+                  order.status,
+                  "#eeeeee"
                 ];
 
                 return (
-                  <tr key={o._id}>
-                    <td>{o.customer?.name || "Unknown"}</td>
+                  <tr key={order._id}>
+                    <td>{order.customer?.name || "Unknown"}</td>
                     <td>{cake || "—"}</td>
                     <td>
-                      {o.deliveryTime
-                        ? new Date(o.deliveryTime).toLocaleString()
+                      {order.deliveryTime
+                        ? new Date(order.deliveryTime).toLocaleString()
                         : "—"}
                     </td>
-                    <td>Rs {o.total ?? 0}</td>
+                    <td>Rs {order.total ?? 0}</td>
+
                     <td>
                       <span
                         className="pill"
@@ -107,6 +303,21 @@ export default function Orders() {
                       >
                         {status[0]}
                       </span>
+                    </td>
+
+                    <td>
+                      <select
+                        value={order.status}
+                        onChange={e =>
+                          handleStatusChange(order._id, e.target.value)
+                        }
+                      >
+                        {statuses.map(s => (
+                          <option key={s} value={s}>
+                            {statusStyle[s][0]}
+                          </option>
+                        ))}
+                      </select>
                     </td>
                   </tr>
                 );

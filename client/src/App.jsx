@@ -8,6 +8,7 @@ import Plan from "./pages/Plan.jsx";
 import Assistant from "./pages/Assistant.jsx";
 import Menu from "./pages/Menu.jsx";
 import ProtectedRoute from "./ProtectedRoute.jsx";
+import Menu from "./pages/Menu.jsx";
 
 export default function App() {
   return (
@@ -23,6 +24,7 @@ export default function App() {
           <Route path="/plan" element={<Plan />} />
           <Route path="/menu" element={<Menu />} />
           <Route path="/assistant" element={<Assistant />} />
+          <Route path="/menu" element={<Menu />} />
         </Route>
 
         <Route path="*" element={<Navigate to="/dashboard" />} />

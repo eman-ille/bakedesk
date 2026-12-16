@@ -98,3 +98,55 @@ export async function updateOrderStatus(id, status) {
   return res.data;
 }
 
+
+export async function getOrdersBy(params = {}) {
+  if (USE_MOCK) {
+    return mockOrders.filter(
+      (o) => !params.status || o.status === params.status
+    );
+  }
+
+  return (await http.get("/orders", { params })).data;
+}
+
+export async function setOrderStatus(id, status) {
+  if (USE_MOCK) {
+    return { _id: id, status };
+  }
+
+  return (await http.patch(`/orders/${id}/status`, { status })).data;
+}
+
+export async function getTomorrowPlan() {
+  return (await http.get("/planning/tomorrow")).data;
+}
+
+export async function getSummary() {
+  return (await http.get("/dashboard/summary")).data;
+}
+
+export async function askAssistant(question) {
+  return (await http.post("/assistant", { question })).data.answer;
+}
+
+
+export async function createMenuItem(data) {
+  const res = await http.post("/menu", data);
+  return res.data;
+}
+
+export async function updateMenuItem(id, data) {
+  const res = await http.put(`/menu/${id}`, data);
+  return res.data;
+}
+
+export async function deleteMenuItem(id) {
+  const res = await http.delete(`/menu/${id}`);
+  return res.data;
+}
+
+
+export async function createOrder(data) {
+  const res = await http.post("/orders", data);
+  return res.data;
+}
