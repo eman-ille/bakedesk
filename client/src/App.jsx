@@ -25,7 +25,6 @@ export default function App() {
           <Route path="/plan" element={<Plan />} />
           <Route path="/menu" element={<Menu />} />
           <Route path="/assistant" element={<Assistant />} />
-          <Route path="/menu" element={<Menu />} />
         </Route>
 
         <Route path="*" element={<Navigate to="/dashboard" />} />
