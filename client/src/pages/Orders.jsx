@@ -6,6 +6,7 @@ import {
   createOrder,
   setOrderStatus
 } from "../api.js";
+import { getRole } from "../auth.js";
 import "./Orders.css";
 
 const statuses = [
@@ -17,6 +18,9 @@ const statuses = [
   "completed",
   "cancelled"
 ];
+
+// Bakers cannot approve or cancel orders. Only the owner can.
+const ownerOnlyStatuses = ["draft", "confirmed", "cancelled"];
 
 const statusStyle = {
   draft: ["Draft", "#e6d9fd"],
@@ -312,11 +316,13 @@ export default function Orders() {
                           handleStatusChange(order._id, e.target.value)
                         }
                       >
-                        {statuses.map(s => (
-                          <option key={s} value={s}>
-                            {statusStyle[s][0]}
-                          </option>
-                        ))}
+                        {statuses
+                          .filter(s => getRole() === "owner" || s === order.status || !ownerOnlyStatuses.includes(s))
+                          .map(s => (
+                            <option key={s} value={s}>
+                              {statusStyle[s][0]}
+                            </option>
+                          ))}
                       </select>
                     </td>
                   </tr>

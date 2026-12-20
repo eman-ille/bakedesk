@@ -1,37 +1,18 @@
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { getRole } from "../auth.js";
 import "./Layout.css";
 
+// Third value: true = only the owner sees this page
 const links = [
-  ["/dashboard", "Dashboard"],
-  ["/approvals", "Approvals"],
-  ["/messages", "Messages"],
-  ["/orders", "Orders"],
-  ["/plan", "Baking plan"],
-  ["/menu", "Menu and stock"],
-  ["/assistant", "Assistant"],
+  ["/dashboard", "Dashboard", false],
+  ["/approvals", "Approvals", true],
+  ["/messages", "Messages", true],
+  ["/orders", "Orders", false],
+  ["/plan", "Baking plan", false],
+  ["/menu", "Menu and stock", false],
+  ["/staff", "Staff", true],
+  ["/assistant", "Assistant", true],
 ];
-
-
-function getUserRole() {
-  try {
-    const token = localStorage.getItem("token");
-
-    if (!token) return "Guest";
-
-    const payload = JSON.parse(
-      atob(
-        token.split(".")[1]
-          .replace(/-/g, "+")
-          .replace(/_/g, "/")
-      )
-    );
-
-    return payload.role || "User";
-  } catch {
-    return "User";
-  }
-}
-
 
 export default function Layout() {
   const navigate = useNavigate();
@@ -42,16 +23,18 @@ export default function Layout() {
 
   }
   
-  const role = getUserRole();
+  const role = getRole();
 
   return (
     <div className="app">
       <aside className="side">
         <div className="side-logo">BakeDesk</div>
         <nav>
-          {links.map(([to, label]) => (
-            <NavLink key={to} to={to}>{label}</NavLink>
-          ))}
+          {links
+            .filter(([, , ownerOnly]) => !ownerOnly || role === "owner")
+            .map(([to, label]) => (
+              <NavLink key={to} to={to}>{label}</NavLink>
+            ))}
         </nav>
         <button className="side-user" onClick={logout} title="Click to log out">
           Signed in as {role.charAt(0).toUpperCase() + role.slice(1)}

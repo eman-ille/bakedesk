@@ -13,7 +13,7 @@ export default function Login() {
     e.preventDefault();
     setError("");
     try {
-      localStorage.setItem("token", await login(email, password));
+      localStorage.setItem("token", await login(email.trim(), password));
       navigate("/dashboard");
     } catch (err) {
       setError(err.response?.data?.error || "Cannot reach the server");
@@ -37,7 +37,7 @@ export default function Login() {
           <h2>Welcome back</h2>
           <label>
             Email
-            <input type="email" placeholder="owner@bakery.com" required
+            <input type="email" placeholder="name@bakery.com" required
               value={email} onChange={(e) => setEmail(e.target.value)} />
           </label>
           <label>

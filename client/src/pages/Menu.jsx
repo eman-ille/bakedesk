@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import { getMenu, getIngredients, addCake, updateStock } from "../api.js";
+import { isOwner } from "../auth.js";
 import "./Menu.css";
 
 export default function Menu() {
+  const owner = isOwner();
   const [cakes, setCakes] = useState([]);
   const [stock, setStock] = useState([]);
   const [edits, setEdits] = useState({});
@@ -54,6 +56,7 @@ export default function Menu() {
   return (
     <>
       <h1>Menu and stock</h1>
+      {!owner && <p className="note">You can view the menu and stock. Only the owner can change them.</p>}
       {error && <p className="note" style={{ color: "#b00020" }}>{error}</p>}
 
       <div className="panels">
@@ -70,6 +73,7 @@ export default function Menu() {
             </div>
           ))}
 
+          {owner && (
           <form className="m-form" onSubmit={handleAdd}>
             <h3>Add a cake</h3>
             <input placeholder="Name" required value={form.name}
@@ -80,6 +84,7 @@ export default function Menu() {
               onChange={(e) => setForm({ ...form, flavours: e.target.value })} />
             <button>Add cake</button>
           </form>
+          )}
         </section>
 
         <section className="panel">
@@ -95,9 +100,13 @@ export default function Menu() {
                 </div>
                 <div className="m-stock">
                   <span>{s.stock.toLocaleString()} {s.unit}</span>
-                  <input type="number" min="0" placeholder="New" value={edits[s._id] || ""}
-                    onChange={(e) => setEdits({ ...edits, [s._id]: e.target.value })} />
-                  <button type="button" onClick={() => handleSave(s._id)}>Save</button>
+                  {owner && (
+                    <>
+                      <input type="number" min="0" placeholder="New" value={edits[s._id] || ""}
+                        onChange={(e) => setEdits({ ...edits, [s._id]: e.target.value })} />
+                      <button type="button" onClick={() => handleSave(s._id)}>Save</button>
+                    </>
+                  )}
                 </div>
               </div>
             );

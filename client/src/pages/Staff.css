@@ -1,0 +1,23 @@
+.s-row { display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 12px 0; border-bottom: 1px solid #f5e2e9; }
+.s-row:last-of-type { border-bottom: 0; }
+.s-row b { display: block; font-size: 15px; line-height: 20px; }
+.s-row small { display: block; font-size: 13px; line-height: 18px; color: #6b3651; }
+.s-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.s-actions button { border: 1px solid #e9bccb; background: #fff; color: #c2326f; border-radius: 10px;
+  padding: 6px 10px; cursor: pointer; font: 700 12.5px "Nunito", sans-serif; }
+.s-actions button:hover { background: #fef4f5; }
+.s-actions .s-danger { color: #b00020; border-color: #f0b8c0; }
+.s-role { border-radius: 999px; padding: 4px 10px; font: 800 12px "Nunito", sans-serif; }
+.s-role.owner { background: #fef0b7; color: #5c4a10; }
+.s-role.baker { background: #cdefdf; color: #1f5a41; }
+.s-form { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+.s-form input { height: 44px; padding: 0 14px; border: 1px solid #e9bccb; border-radius: 12px;
+  font: 400 15px Arial, sans-serif; color: #3d1f30; }
+.s-form input:focus { outline: 2px solid #c2326f; }
+.s-form button { height: 44px; border: 0; border-radius: 12px; background: #c2326f; color: #fff;
+  cursor: pointer; font: 800 15px "Nunito", sans-serif; }
+.s-form button:hover { background: #a92a60; }
+.s-form button:disabled { opacity: 0.6; cursor: default; }
+.s-sub { margin-top: 18px; font-size: 14px; line-height: 20px; font-weight: 800; }
+.s-list { margin: 6px 0 0 18px; padding: 0; font-size: 14px; line-height: 21px; color: #6b3651; }

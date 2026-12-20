@@ -183,3 +183,33 @@ export async function askAssistant(question) {
   return res.data.answer;
 }
 
+
+// ---- Staff (owner only) ----
+export async function getUsers() {
+  if (USE_MOCK) {
+    return [
+      { _id: "1", name: "BakeDesk Owner", email: "owner@bakedesk.local", role: "owner" },
+      { _id: "2", name: "Sara", email: "sara@bakery.com", role: "baker" },
+    ];
+  }
+  const res = await http.get("/users");
+  return res.data;
+}
+
+export async function addStaff(user) {
+  if (USE_MOCK) return { _id: String(Date.now()), ...user };
+  const res = await http.post("/auth/register", user);
+  return res.data;
+}
+
+export async function removeUser(id) {
+  if (USE_MOCK) return { message: "Account removed" };
+  const res = await http.delete("/users/" + id);
+  return res.data;
+}
+
+export async function resetPassword(id, password) {
+  if (USE_MOCK) return { message: "Password changed" };
+  const res = await http.patch("/users/" + id + "/password", { password });
+  return res.data;
+}
