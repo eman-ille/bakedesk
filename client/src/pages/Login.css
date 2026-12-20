@@ -32,3 +32,12 @@
   .login { grid-template-columns: 1fr; }
   .login-brand { padding: 40px 24px; }
 }
+
+/* Owner / Baker chooser */
+.login-card .role-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px;
+  background: #fef4f5; border: 1px solid #f9d9dc; border-radius: 14px; margin-bottom: 12px; }
+.login-card .role-tabs button { height: 40px; border-radius: 10px; background: transparent;
+  color: #6b3651; font: 700 15px "Nunito", sans-serif; }
+.login-card .role-tabs button:hover { background: #fbe3ea; }
+.login-card .role-tabs button.active { background: #c2326f; color: #fff; }
+.login-card .role-hint { font-size: 14px; line-height: 20px; color: #6b3651; margin-bottom: 18px; }
