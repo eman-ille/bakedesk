@@ -5,6 +5,7 @@ import Order from "../models/Order.js";
 import MenuItem from "../models/MenuItem.js";
 import { auth } from "../middleware/auth.js";
 import { calculatePrice } from "../utils/price.js";
+import { notifyOwnerOfDraft } from "../utils/email.js";
 
 const router = Router();
 
@@ -76,6 +77,9 @@ router.post("/", auth, async (req, res) => {
     total,
     source: "manual"
   });
+
+  // Email the owner that a draft is waiting (never blocks the order)
+  if (order.status === "draft") notifyOwnerOfDraft(order);
 
   res.status(201).json(order);
 });

@@ -213,3 +213,10 @@ export async function resetPassword(id, password) {
   const res = await http.patch("/users/" + id + "/password", { password });
   return res.data;
 }
+
+// Uploads a cake photo (owner only) and returns its web address
+export async function uploadImage(dataUrl) {
+  if (USE_MOCK) return dataUrl;
+  const res = await http.post("/uploads/image", { image: dataUrl });
+  return res.data.url;
+}

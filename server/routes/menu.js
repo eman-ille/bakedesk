@@ -9,13 +9,14 @@ const base = z.object({
   basePricePerKg: z.number().positive(),
   flavours: z.array(z.string()),
   active: z.boolean(),
-  imageUrl: z.string().url(),
+  imageUrl: z.string().url().startsWith("https://res.cloudinary.com/"),
 });
 
 const menuSchema = z.object({
   name: z.string().min(2),
   basePricePerKg: z.number().positive(),
-  flavours: z.array(z.string()).optional()
+  flavours: z.array(z.string()).optional(),
+  imageUrl: z.string().url().startsWith("https://res.cloudinary.com/").optional(),
 });
 
 export const updateMenuSchema = base.partial();

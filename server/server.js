@@ -5,7 +5,7 @@ import cors from "cors";
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
 import authRoutes from "./routes/auth.js";
-import { auth } from "./middleware/auth.js";
+import { auth, onlyOwner } from "./middleware/auth.js";
 import menuRoutes from "./routes/menu.js";
 import ingredientRoutes from "./routes/ingredients.js";
 import recipeRoutes from "./routes/recipes.js";
@@ -17,6 +17,7 @@ import messageRoutes from "./routes/messages.js";
 import paymentRoutes from "./routes/payments.js";
 import assistantRoutes from "./routes/assistant.js";
 import userRoutes from "./routes/users.js";
+import uploadRoutes from "./routes/uploads.js";
 
 const app = express();
 
@@ -26,6 +27,10 @@ app.set("trust proxy", 1);
 app.use(helmet());
 
 app.use(cors({ origin: process.env.CLIENT_URL }));
+
+// Photos arrive as base64 text, so this route gets a bigger limit (owner only).
+// It must come before the normal express.json() below.
+app.use("/api/uploads", auth, onlyOwner, express.json({ limit: "6mb" }), uploadRoutes);
 
 app.use(express.json());
 
