@@ -3,6 +3,7 @@ import express from "express";
 import mongoose from "mongoose";
 import cors from "cors";
 import helmet from "helmet";
+import rateLimit from "express-rate-limit";
 import authRoutes from "./routes/auth.js";
 import { auth } from "./middleware/auth.js";
 import menuRoutes from "./routes/menu.js";
@@ -19,11 +20,30 @@ import userRoutes from "./routes/users.js";
 
 const app = express();
 
+// Render and Vercel sit behind a proxy, so trust the first one (needed for rate limiting)
+app.set("trust proxy", 1);
+
 app.use(helmet());
 
 app.use(cors({ origin: process.env.CLIENT_URL }));
 
 app.use(express.json());
+
+// Rate limiting: slows down password guessing and request floods
+app.use("/api/auth", rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 50,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: "Too many login attempts. Please try again in a few minutes." },
+}));
+app.use("/api", rateLimit({
+  windowMs: 60 * 1000,
+  limit: 200,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: "Too many requests. Please slow down." },
+}));
 
 app.use("/api/auth", authRoutes);
 app.use("/api/menu", menuRoutes);
