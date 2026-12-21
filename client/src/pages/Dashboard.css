@@ -1,0 +1,12 @@
+.meter { height: 16px; border-radius: 99px; background: #f5e2e9; overflow: hidden; margin-top: 12px; }
+.meter-fill { height: 100%; border-radius: 99px; }
+.meter-text { margin-top: 8px; font-size: 15px; line-height: 22px; }
+.dash-warning { margin-top: 12px; padding: 10px 14px; border-radius: 12px; background: #fdd8c6;
+  font-weight: 800; font-size: 14px; line-height: 20px; }
+.dash-empty { margin-top: 12px; font-size: 15px; color: #6b3651; }
+.bake-row { display: flex; justify-content: space-between; gap: 12px; margin-top: 12px;
+  padding: 10px 12px; border-radius: 12px; background: #fef4f5; font-size: 14px; line-height: 20px; }
+.bake-row b { text-align: right; font-weight: 800; }
+.stock-row { display: grid; grid-template-columns: 1fr auto; margin-top: 12px; padding: 10px 12px;
+  border-radius: 12px; background: #fdd8c6; font-size: 15px; line-height: 21px; }
+.stock-row small { grid-column: 1 / -1; font-size: 13px; color: #6b3651; }

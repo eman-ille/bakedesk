@@ -1,28 +1,38 @@
 
 import { useState, useEffect } from "react";
-import { getOrders } from "../api.js";
+import { getOrders, getPlan, getIngredients } from "../api.js";
+import { getRole } from "../auth.js";
+import "./Dashboard.css";
 
 const colors = ["#e74f88", "#b59bfe", "#7fd5b0", "#fec389"];
 
 export default function Dashboard() {
   const [orders, setOrders] = useState([]);
+  const [plan, setPlan] = useState(null);
+  const [ingredients, setIngredients] = useState([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     async function loadDashboard() {
       try {
-        const data = await getOrders();
+        // Tomorrow's plan and stock are extras: if they fail, the rest still shows
+        const [data, planData, stock] = await Promise.all([
+          getOrders(),
+          getPlan().catch(() => null),
+          getIngredients().catch(() => []),
+        ]);
         setOrders(data);
+        setPlan(planData);
+        setIngredients(stock);
       } catch (err) {
-  console.error("Dashboard error:", err);
-
-  setError(
-    err.response?.data?.error ||
-    err.message ||
-    "Could not load dashboard data"
-  );
-} finally {
+        console.error("Dashboard error:", err);
+        setError(
+          err.response?.data?.error ||
+          err.message ||
+          "Could not load dashboard data"
+        );
+      } finally {
         setLoading(false);
       }
     }
@@ -78,9 +88,19 @@ export default function Dashboard() {
 
   const maxSales = Math.max(1, ...sales.map((s) => s.amount));
 
+  // Tomorrow's baking and capacity
+  const usedKg = plan?.usedKg ?? 0;
+  const maxKg = plan?.maxKg || 20;
+  const percent = Math.round((usedKg / maxKg) * 100);
+  const meterColor = percent > 100 ? "#d64545" : percent >= 70 ? "#f0a93b" : "#4cb88a";
+  const bakeList = (plan?.orders || []).slice(0, 5);
+
+  // Ingredients at or below their alert level
+  const lowStock = ingredients.filter((i) => i.stock <= i.lowStockLevel);
+
   return (
     <>
-      <h1>Good morning, Owner</h1>
+      <h1>Good morning, {getRole() === "baker" ? "Baker" : "Owner"}</h1>
       <p className="note">Live information from your bakery orders</p>
 
       <div className="stats">
@@ -134,6 +154,54 @@ export default function Dashboard() {
           <div className="alert" style={{ background: "#fef0b7" }}>
             {unpaid.length} orders have balances due
           </div>
+        </section>
+      </div>
+
+      <div className="panels">
+        <section className="panel">
+          <h2>Tomorrow's baking</h2>
+
+          <div className="meter" role="img"
+            aria-label={usedKg + " kg of " + maxKg + " kg booked"}>
+            <div className="meter-fill" style={{ width: Math.min(100, percent) + "%", background: meterColor }} />
+          </div>
+          <p className="meter-text">
+            <b>{usedKg} kg</b> of {maxKg} kg booked ({percent}%)
+          </p>
+
+          {(plan?.warnings || []).map((w) => (
+            <div key={w} className="dash-warning">{w}</div>
+          ))}
+
+          {bakeList.length === 0 ? (
+            <p className="dash-empty">No orders to bake tomorrow.</p>
+          ) : (
+            bakeList.map((o) => (
+              <div key={o._id} className="bake-row">
+                <span>
+                  {new Date(o.deliveryTime).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}
+                  {" · "}
+                  {o.customer?.name || "Customer"}
+                </span>
+                <b>{(o.items || []).map((i) => (i.name || "Cake") + " " + i.weightKg + " kg").join(", ")}</b>
+              </div>
+            ))
+          )}
+        </section>
+
+        <section className="panel">
+          <h2>Low stock</h2>
+          {lowStock.length === 0 ? (
+            <p className="dash-empty">All ingredients are above their alert level.</p>
+          ) : (
+            lowStock.map((i) => (
+              <div key={i._id} className="stock-row">
+                <span>{i.name}</span>
+                <b>{i.stock} {i.unit} left</b>
+                <small>alert at {i.lowStockLevel} {i.unit}</small>
+              </div>
+            ))
+          )}
         </section>
       </div>
     </>
