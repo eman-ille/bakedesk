@@ -5,11 +5,12 @@ import Recipe from "../models/Recipe.js";
 import Ingredient from "../models/Ingredients.js";
 import { serviceOrAuth } from "../middleware/service.js";
 import { getPakistanDayRange } from "../utils/dates.js";
+import { auth, onlyOwner } from "../middleware/auth.js";
+import { sendEmail, buildShoppingEmail } from "../utils/email.js";
 
 const router = Router();
 
-router.get("/tomorrow", serviceOrAuth, async (req, res) => {
-  try {
+async function buildTomorrowPlan() {
     // Get tomorrow's date in Pakistan
     const parts = new Intl.DateTimeFormat("en-CA", {
       timeZone: "Asia/Karachi",
@@ -102,19 +103,38 @@ router.get("/tomorrow", serviceOrAuth, async (req, res) => {
       );
     }
 
-    res.json({
+    return {
       date: tomorrow,
       orders,
       usedKg,
       maxKg,
       shopping,
       warnings
-    });
+    };
+}
 
+router.get("/tomorrow", serviceOrAuth, async (req, res) => {
+  try {
+    res.json(await buildTomorrowPlan());
   } catch (error) {
     res.status(500).json({
       error: error.message
     });
+  }
+});
+
+// Email the shopping list to the owner (owner only)
+router.post("/email-list", auth, onlyOwner, async (req, res) => {
+  try {
+    if (!process.env.BREVO_API_KEY || !process.env.OWNER_EMAIL) {
+      return res.status(503).json({ error: "Email is not set up on the server yet" });
+    }
+    const plan = await buildTomorrowPlan();
+    await sendEmail({ to: process.env.OWNER_EMAIL, ...buildShoppingEmail(plan) });
+    res.json({ sent: true });
+  } catch (error) {
+    console.error("Shopping list email failed:", error.message);
+    res.status(502).json({ error: "The email could not be sent. Try again." });
   }
 });
 

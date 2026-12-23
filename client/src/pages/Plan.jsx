@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getPlan } from "../api.js";
+import { getPlan, emailShoppingList } from "../api.js";
 import "./Plan.css";
 
 const slotColors = ["#f9d9dc", "#e6d9fd", "#cdefdf"];
@@ -12,6 +12,21 @@ export default function Plan() {
   const [plan, setPlan] = useState(null);
   const [error, setError] = useState("");
   const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [mailError, setMailError] = useState("");
+
+  async function sendList() {
+    setSending(true);
+    setMailError("");
+    try {
+      await emailShoppingList();
+      setSent(true);
+    } catch (err) {
+      setMailError(err.response?.data?.error || "The email could not be sent");
+    } finally {
+      setSending(false);
+    }
+  }
 
   useEffect(() => {
     getPlan()
@@ -61,11 +76,14 @@ export default function Plan() {
             </div>
           ))}
           {sent ? (
-            <p className="sent">Sent (sample only)</p>
+            <p className="sent">Shopping list emailed to you</p>
           ) : (
-            <button className="send" onClick={() => setSent(true)}>
-              Email list and supplier message
-            </button>
+            <>
+              <button className="send" onClick={sendList} disabled={sending}>
+                {sending ? "Sending..." : "Email me the shopping list"}
+              </button>
+              {mailError && <p className="note" style={{ color: "#b00020" }}>{mailError}</p>}
+            </>
           )}
         </section>
       </div>

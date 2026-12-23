@@ -33,6 +33,30 @@ export function buildDraftEmail(order, clientUrl = "http://localhost:5173") {
   return { subject: `New order from ${name} needs approval`, text, html };
 }
 
+// Builds the "shopping list for tomorrow" email from the baking plan.
+export function buildShoppingEmail(plan) {
+  const needed = (plan.shopping || []).filter((x) => x.needed > 0);
+  const buy = needed.filter((x) => x.shortage > 0);
+  const fmt = (n) => Number(n).toLocaleString("en-US", { maximumFractionDigits: 1 });
+  const buyLines = buy.map((x) => `${x.ingredient}: buy at least ${fmt(x.shortage)} ${x.unit}`);
+  const allLines = needed.map((x) => `${x.ingredient}: ${fmt(x.needed)} ${x.unit} (in stock ${fmt(x.available)})`);
+
+  const text =
+    `Baking plan for ${plan.date}: ${fmt(plan.usedKg)} kg of ${fmt(plan.maxKg)} kg\n\n` +
+    (buyLines.length ? `To buy:\n${buyLines.join("\n")}\n\n` : "Nothing to buy, stock is enough.\n\n") +
+    (allLines.length ? `All ingredients needed:\n${allLines.join("\n")}` : "No ingredients needed.");
+
+  const li = (a) => a.map((l) => `<li>${esc(l)}</li>`).join("");
+  const html =
+    `<div style="font-family:Arial,sans-serif;color:#3d1f30">` +
+    `<h2 style="color:#c2326f">Shopping list for ${esc(plan.date)}</h2>` +
+    `<p>${esc(fmt(plan.usedKg))} kg booked of ${esc(fmt(plan.maxKg))} kg.</p>` +
+    (buyLines.length ? `<h3>To buy</h3><ul>${li(buyLines)}</ul>` : `<p><b>Nothing to buy, stock is enough.</b></p>`) +
+    (allLines.length ? `<h3>All ingredients needed</h3><ul>${li(allLines)}</ul>` : "") +
+    `</div>`;
+  return { subject: `Shopping list for ${plan.date}`, text, html };
+}
+
 export async function sendEmail({ to, subject, text, html }) {
   const key = process.env.BREVO_API_KEY;
   const from = process.env.BREVO_SENDER_EMAIL;

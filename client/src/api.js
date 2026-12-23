@@ -220,3 +220,10 @@ export async function uploadImage(dataUrl) {
   const res = await http.post("/uploads/image", { image: dataUrl });
   return res.data.url;
 }
+
+// Emails tomorrow's shopping list to the owner
+export async function emailShoppingList() {
+  if (USE_MOCK) return { sent: true };
+  const res = await http.post("/planning/email-list");
+  return res.data;
+}

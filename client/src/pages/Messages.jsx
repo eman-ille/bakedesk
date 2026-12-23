@@ -50,8 +50,8 @@ export default function Messages() {
         <button className="msg-check" onClick={check}>Check for reminders</button>
       </div>
       <p className="note">
-        Drafted payment reminders wait here for your approval. Send marks a reminder as sent;
-        WhatsApp delivery will be connected later.
+        Drafted payment reminders wait here for your approval. Press Send once you have
+        sent the reminder to the customer, or Skip to ignore it.
       </p>
 
       {loading && <p className="note">Loading messages...</p>}
