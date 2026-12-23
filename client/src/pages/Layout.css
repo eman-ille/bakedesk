@@ -9,12 +9,16 @@
   background: #fff; border-right: 1px solid #f5e2e9; }
 .side-logo { font: 600 27px/34px "Fraunces", serif; color: #c2326f; padding: 0 9px; }
 .side nav { display: flex; flex-direction: column; gap: 6px; margin-top: 22px; }
-.side nav a { padding: 12px 14px; border-radius: 12px; font-weight: 700;
+.side nav a { padding: 9px 14px; border-radius: 12px; font-weight: 700;
   font-size: 15px; line-height: 21px; color: #6b3651; text-decoration: none; }
 .side nav a.active { background: #c2326f; color: #fff; }
-.side-user { margin-top: auto; text-align: left; border: 0; cursor: pointer;
-  background: #fef0b7; color: #5c4a10; border-radius: 14px; padding: 11px 12px;
+.side { overflow-y: auto; }
+.side-footer { margin-top: auto; padding-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+.side-user { background: #fef0b7; color: #5c4a10; border-radius: 14px; padding: 9px 12px;
   font: 400 13px/20px "Nunito", sans-serif; }
+.side-logout { height: 42px; border: 1.5px solid #c2326f; border-radius: 12px; background: #fff;
+  color: #c2326f; cursor: pointer; font: 800 15px "Nunito", sans-serif; }
+.side-logout:hover { background: #c2326f; color: #fff; }
 
 .content { flex: 1; min-width: 0; padding: 32px 31px 32px 32px; }
 .content h1 { font: 600 31px/40px "Fraunces", serif; }
@@ -48,6 +52,6 @@
   .app { flex-direction: column; }
   .side { width: 100%; height: auto; position: static; }
   .side nav { flex-direction: row; flex-wrap: wrap; }
-  .side-user { margin-top: 12px; }
+  .side-footer { margin-top: 12px; }
   .content { padding: 20px 16px; }
 }

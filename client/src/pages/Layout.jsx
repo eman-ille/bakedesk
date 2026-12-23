@@ -36,9 +36,12 @@ export default function Layout() {
               <NavLink key={to} to={to}>{label}</NavLink>
             ))}
         </nav>
-        <button className="side-user" onClick={logout} title="Click to log out">
-          Signed in as {role.charAt(0).toUpperCase() + role.slice(1)}
-        </button>
+        <div className="side-footer">
+          <div className="side-user">
+            Signed in as {role.charAt(0).toUpperCase() + role.slice(1)}
+          </div>
+          <button className="side-logout" onClick={logout}>Log out</button>
+        </div>
       </aside>
       <main className="content">
         <Outlet />

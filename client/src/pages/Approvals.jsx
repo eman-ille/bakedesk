@@ -88,10 +88,6 @@ export default function Approvals() {
             </div>
           </section>
         ))}
-
-        <div className="handover">
-          Complaint passed to a human: "Cake was late yesterday". Open in inbox. (Sample, not connected yet)
-        </div>
       </div>
     </>
   );
