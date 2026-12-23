@@ -2,7 +2,7 @@
 
 **A web app that helps home and small bakeries run their day.** Cake orders arrive on WhatsApp, an AI drafts each order, the owner approves it, and BakeDesk turns approved orders into a baking plan, payment reminders and answers to everyday questions.
 
-> Built as a university web technologies project by **Minahil Shahid** (frontend) and **Eman Fatima** (backend).
+
 
 ---
 
