@@ -227,3 +227,19 @@ export async function emailShoppingList() {
   const res = await http.post("/planning/email-list");
   return res.data;
 }
+
+// The owner's own message to the customer of an order
+export async function sendCustomMessage(orderId, text) {
+  if (USE_MOCK) return { sent: true };
+  return (await http.post("/messages/custom", { orderId, text })).data;
+}
+
+export async function recordPayment(orderId, amount) {
+  if (USE_MOCK) return { _id: orderId };
+  return (await http.post(`/orders/${orderId}/payments`, { amount })).data;
+}
+
+export async function editOrder(orderId, data) {
+  if (USE_MOCK) return { _id: orderId, ...data };
+  return (await http.patch(`/orders/${orderId}`, data)).data;
+}

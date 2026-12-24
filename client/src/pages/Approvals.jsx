@@ -13,7 +13,8 @@ function describe(order) {
     tags.push(item.name || item.flavour || "Cake");
     tags.push(item.weightKg + " kg");
   }
-  if (order.deliveryTime) {
+  if (!order.deliveryTime) tags.push("Time missing");
+  else {
     tags.push(
       new Date(order.deliveryTime).toLocaleString([], {
         weekday: "short",

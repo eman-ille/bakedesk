@@ -39,7 +39,7 @@ async function buildTomorrowPlan() {
     // Get tomorrow's orders, excluding cancelled ones
     const orders = await Order.find({
       deliveryTime: { $gte: start, $lt: end },
-      status: { $ne: "cancelled" }
+      status: { $nin: ["cancelled", "draft"] }
     }).sort({ deliveryTime: 1 });
 
     // Calculate total cake weight

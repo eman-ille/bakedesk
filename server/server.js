@@ -18,6 +18,7 @@ import paymentRoutes from "./routes/payments.js";
 import assistantRoutes from "./routes/assistant.js";
 import userRoutes from "./routes/users.js";
 import uploadRoutes from "./routes/uploads.js";
+import whatsappRoutes from "./routes/whatsapp.js";
 
 const app = express();
 
@@ -31,6 +32,9 @@ app.use(cors({ origin: process.env.CLIENT_URL }));
 // Photos arrive as base64 text, so this route gets a bigger limit (owner only).
 // It must come before the normal express.json() below.
 app.use("/api/uploads", auth, onlyOwner, express.json({ limit: "6mb" }), uploadRoutes);
+
+// WhatsApp payloads can be large, so this route also gets its own limit
+app.use("/api/whatsapp", express.json({ limit: "2mb" }), whatsappRoutes);
 
 app.use(express.json());
 

@@ -4,7 +4,9 @@ import {
   getOrders,
   getMenu,
   createOrder,
-  setOrderStatus
+  setOrderStatus,
+  recordPayment,
+  editOrder
 } from "../api.js";
 import { getRole } from "../auth.js";
 import "./Orders.css";
@@ -32,11 +34,25 @@ const statusStyle = {
   cancelled: ["Cancelled", "#eeeeee"]
 };
 
+// The steps the server allows from each status
+const nextSteps = {
+  draft: ["confirmed", "cancelled"],
+  confirmed: ["ready", "cancelled"],
+  advance_received: ["ready", "cancelled"],
+  ready: ["balance_due", "completed"],
+  balance_due: ["completed"],
+  completed: [],
+  cancelled: []
+};
+
 const tabs = [
   ["All", null],
   ["Draft", "draft"],
   ["Confirmed", "confirmed"],
-  ["Balance due", "balance_due"]
+  ["Advance received", "advance_received"],
+  ["Ready", "ready"],
+  ["Balance due", "balance_due"],
+  ["Completed", "completed"]
 ];
 
 export default function Orders() {
@@ -56,6 +72,7 @@ export default function Orders() {
   const [address, setAddress] = useState("");
 
   const [saving, setSaving] = useState(false);
+  const [editing, setEditing] = useState(null);
 
   async function loadData() {
     try {
@@ -142,6 +159,43 @@ export default function Orders() {
       setError(
         err.response?.data?.error || "Could not update order status"
       );
+    }
+  }
+
+  async function handlePayment(order) {
+    const left = order.total - (order.advancePaid || 0);
+    const answer = window.prompt(`Amount received in Rs (remaining ${left})`);
+    if (answer === null) return;
+    setError("");
+    try {
+      await recordPayment(order._id, Number(answer));
+      await loadData();
+    } catch (err) {
+      setError(err.response?.data?.error || "Could not record the payment. Enter a number.");
+    }
+  }
+
+  function startEdit(order) {
+    // datetime-local needs local time without a time zone
+    const d = order.deliveryTime ? new Date(order.deliveryTime) : null;
+    const time = d
+      ? new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16)
+      : "";
+    setError("");
+    setEditing({ id: order._id, name: order.customer?.name, address: order.address || "", time });
+  }
+
+  async function saveEdit(e) {
+    e.preventDefault();
+    try {
+      await editOrder(editing.id, {
+        address: editing.address || undefined,
+        deliveryTime: editing.time ? new Date(editing.time).toISOString() : undefined
+      });
+      setEditing(null);
+      await loadData();
+    } catch (err) {
+      setError(err.response?.data?.error || "Could not save. The address needs 3 or more characters.");
     }
   }
 
@@ -262,7 +316,25 @@ export default function Orders() {
         <p className="login-error">{error}</p>
       )}
 
-      {!loading && !error && (
+      {editing && (
+        <form onSubmit={saveEdit} className="order-form table-card" style={{ padding: "20px", marginBottom: "15px" }}>
+          <h2 className="full-width">Edit order: {editing.name}</h2>
+          <div className="form-field">
+            <label>Delivery date and time</label>
+            <input type="datetime-local" value={editing.time}
+              onChange={e => setEditing({ ...editing, time: e.target.value })} />
+          </div>
+          <div className="form-field full-width">
+            <label>Delivery address</label>
+            <textarea value={editing.address}
+              onChange={e => setEditing({ ...editing, address: e.target.value })} />
+          </div>
+          <button type="submit" className="order-submit">Save</button>
+          <button type="button" onClick={() => setEditing(null)}>Cancel</button>
+        </form>
+      )}
+
+      {!loading && (
         <div className="table-card">
           <table>
             <thead>
@@ -298,7 +370,11 @@ export default function Orders() {
                         ? new Date(order.deliveryTime).toLocaleString()
                         : "—"}
                     </td>
-                    <td>Rs {order.total ?? 0}</td>
+                    <td>
+                      Rs {order.total ?? 0}
+                      <br />
+                      <small>Paid Rs {order.advancePaid || 0}</small>
+                    </td>
 
                     <td>
                       <span
@@ -318,12 +394,23 @@ export default function Orders() {
                       >
                         {statuses
                           .filter(s => getRole() === "owner" || s === order.status || !ownerOnlyStatuses.includes(s))
+                          .filter(s => s === order.status || nextSteps[order.status]?.includes(s))
                           .map(s => (
                             <option key={s} value={s}>
                               {statusStyle[s][0]}
                             </option>
                           ))}
                       </select>
+                      {getRole() === "owner" && !["completed", "cancelled"].includes(order.status) && (
+                        <button type="button" onClick={() => startEdit(order)}>Edit</button>
+                      )}
+                      {getRole() === "owner" &&
+                        !["draft", "completed", "cancelled"].includes(order.status) &&
+                        (order.advancePaid || 0) < order.total && (
+                          <button type="button" onClick={() => handlePayment(order)}>
+                            Record payment
+                          </button>
+                        )}
                     </td>
                   </tr>
                 );

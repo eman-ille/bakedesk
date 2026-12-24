@@ -35,12 +35,14 @@ router.post("/:id/payments", auth, onlyOwner, async (req, res) => {
 
   if (fullyPaid) {
     order.remindersStopped = true;
-    // Any reminder still waiting is no longer needed
-    await PendingMessage.updateMany(
-      { orderId: order._id, status: "waiting" },
-      { status: "skipped" }
-    );
   }
+
+  // A waiting reminder now has the wrong amount, so drop it
+  await PendingMessage.updateMany(
+    { orderId: order._id, status: "waiting" },
+    { status: "skipped" }
+  );
+  order.lastReminderAt = undefined;
 
   await order.save();
   res.json(order);

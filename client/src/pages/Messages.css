@@ -135,3 +135,25 @@
     margin-left: 0;
   }
 }
+.msg-compose {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 16px;
+  background: #fff;
+  border: 1px solid #eadfd6;
+  border-radius: 12px;
+}
+
+.msg-compose select,
+.msg-compose textarea {
+  padding: 8px;
+  border: 1px solid #d9cbc0;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.msg-compose button {
+  align-self: flex-start;
+}

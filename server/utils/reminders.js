@@ -25,7 +25,7 @@ export function findDue(orders, now = new Date()) {
       due.push({ ...base, type: "advance_due", amount: Math.round(o.total * 0.5) });
     }
 
-    if (o.status === "ready" && o.total - (o.advancePaid || 0) > 0) {
+    if (["ready", "balance_due"].includes(o.status) && o.total - (o.advancePaid || 0) > 0) {
       due.push({ ...base, type: "balance_due", amount: o.total - (o.advancePaid || 0) });
     }
   }

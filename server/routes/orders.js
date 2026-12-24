@@ -2,10 +2,13 @@
 import { Router } from "express";
 import { z } from "zod";
 import Order from "../models/Order.js";
+import PendingMessage from "../models/PendingMessage.js";
 import MenuItem from "../models/MenuItem.js";
 import { auth } from "../middleware/auth.js";
 import { calculatePrice } from "../utils/price.js";
 import { notifyOwnerOfDraft } from "../utils/email.js";
+import { sendWhatsApp } from "../utils/whatsapp.js";
+import { botOn } from "../utils/bot.js";
 
 const router = Router();
 
@@ -109,6 +112,24 @@ router.get("/", auth, async (req, res) => {
   );
 });
 
+// EDIT ADDRESS AND DELIVERY TIME (owner only)
+router.patch("/:id", auth, async (req, res) => {
+  if (req.user.role !== "owner") return res.status(403).json({ error: "Owner only" });
+  if (!/^[a-f0-9]{24}$/i.test(req.params.id)) return res.status(404).json({ error: "Order not found" });
+  const data = z.object({
+    address: z.string().trim().min(3).max(300).optional(),
+    deliveryTime: z.coerce.date().optional(),
+  }).parse(req.body);
+
+  const order = await Order.findOneAndUpdate(
+    { _id: req.params.id, status: { $nin: ["completed", "cancelled"] } },
+    data,
+    { returnDocument: "after" }
+  );
+  if (!order) return res.status(400).json({ error: "This order can no longer be edited" });
+  res.json(order);
+});
+
 // UPDATE ORDER STATUS
 router.patch("/:id/status", auth, async (req, res) => {
   const { status } = z.object({
@@ -148,9 +169,32 @@ router.patch("/:id/status", auth, async (req, res) => {
     });
   }
 
+  // Money must be recorded before these steps
+  const paid = order.advancePaid || 0;
+  if (status === "advance_received" && paid <= 0) {
+    return res.status(400).json({ error: "Use Record payment to enter the advance" });
+  }
+  if (status === "completed" && paid < order.total) {
+    return res.status(400).json({ error: "Record the remaining payment before completing" });
+  }
+
+  const approved = order.status === "draft" && status === "confirmed";
   order.status = status;
+  order.lastReminderAt = undefined;
 
   await order.save();
+
+  // Old reminders no longer match the order
+  await PendingMessage.updateMany(
+    { orderId: order._id, status: "waiting" },
+    { status: "skipped" }
+  );
+
+  // Tell the WhatsApp customer (not awaited, so approving stays quick)
+  if (approved && order.source === "whatsapp" && botOn()) {
+    sendWhatsApp(order.customer?.phone, `Your order is confirmed. Total: Rs ${order.total.toLocaleString("en-US")}. Thank you!`)
+      .catch((err) => console.error("Confirmation not sent:", err.message));
+  }
 
   res.json(order);
 });

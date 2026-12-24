@@ -78,6 +78,12 @@ services:
       TZ: Asia/Karachi
       WAHA_APPS_ENABLED: "True"
       WAHA_APPS_ON: "chatwoot" 
+      # Send incoming messages to BakeDesk, and restart the saved session
+      WHATSAPP_HOOK_URL: "http://host.docker.internal:5000/api/whatsapp/webhook?key=${SERVICE_API_KEY}"
+      WHATSAPP_HOOK_EVENTS: "message"
+      WHATSAPP_RESTART_ALL_SESSIONS: "True"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
       - waha_sessions:/app/.sessions
 

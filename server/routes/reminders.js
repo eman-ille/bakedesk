@@ -9,7 +9,7 @@ const router = Router();
 router.get("/due", serviceOrAuth, async (req, res) => {
   const orders = await Order.find({
     remindersStopped: { $ne: true },
-    status: { $in: ["confirmed", "ready", "advance_received"] },
+    status: { $in: ["confirmed", "ready", "balance_due"] },
   });
 
   res.json(findDue(orders));

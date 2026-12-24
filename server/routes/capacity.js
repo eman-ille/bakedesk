@@ -20,7 +20,7 @@ router.get("/", serviceOrAuth, async (req, res) => {
 
     const orders = await Order.find({
       deliveryTime: { $gte: start, $lt: end },
-      status: { $ne: "cancelled" }
+      status: { $nin: ["cancelled", "draft"] }
     });
 
     const usedKg = orders.reduce(

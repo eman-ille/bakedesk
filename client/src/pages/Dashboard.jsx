@@ -59,17 +59,20 @@ export default function Dashboard() {
   // Orders waiting for approval
   const drafts = orders.filter((o) => o.status === "draft");
 
-  // Orders with unpaid balances
-  const unpaid = orders.filter((o) => o.status === "balance_due");
+  // Approved orders that are not fully paid yet
+  const unpaid = orders.filter(
+    (o) => ["confirmed", "advance_received", "ready", "balance_due"].includes(o.status) &&
+      o.total > (o.advancePaid || 0)
+  );
 
-  // Completed orders in the last 7 days
+  // Orders completed in the last 7 days. A completed order cannot be edited,
+  // so its last update is when it was completed (delivery may be later).
   const weekAgo = new Date();
   weekAgo.setDate(weekAgo.getDate() - 7);
 
-  const completed = orders.filter((o) => {
-    const date = new Date(o.deliveryTime);
-    return o.status === "completed" && date >= weekAgo && date <= today;
-  });
+  const completed = orders.filter(
+    (o) => o.status === "completed" && new Date(o.updatedAt) >= weekAgo
+  );
 
   // Group completed orders by cake name
   const cakeSales = {};

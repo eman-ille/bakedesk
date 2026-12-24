@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getMessages, generateMessages, sendMessage, skipMessage } from "../api.js";
+import { getMessages, generateMessages, sendMessage, skipMessage, getOrders, sendCustomMessage } from "../api.js";
 import "./Messages.css";
 
 const typeStyle = {
@@ -12,8 +12,37 @@ export default function Messages() {
   const [info, setInfo] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
+  const [orders, setOrders] = useState([]);
+  const [orderId, setOrderId] = useState("");
+  const [text, setText] = useState("");
+  const [sending, setSending] = useState(false);
+
+  async function sendOwn(e) {
+    e.preventDefault();
+    setError("");
+    setInfo("");
+    setSending(true);
+    try {
+      await sendCustomMessage(orderId, text);
+      setText("");
+      setInfo("Sent on WhatsApp.");
+    } catch (err) {
+      setError(err.response?.data?.error || "Could not send the message");
+    } finally {
+      setSending(false);
+    }
+  }
 
   useEffect(() => {
+    // Newest order first, one entry per phone number
+    getOrders()
+      .then((all) => {
+        const list = all
+          .filter((o) => o.customer?.phone && o.status !== "cancelled")
+          .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+        setOrders([...new Map(list.reverse().map((o) => [o.customer.phone, o])).values()].reverse());
+      })
+      .catch(() => {});
     getMessages()
       .then(setMessages)
       .catch((err) => setError(err.response?.data?.error || "Could not load messages"))
@@ -50,13 +79,26 @@ export default function Messages() {
         <button className="msg-check" onClick={check}>Check for reminders</button>
       </div>
       <p className="note">
-        Drafted payment reminders wait here for your approval. Press Send once you have
-        sent the reminder to the customer, or Skip to ignore it.
+        Drafted payment reminders wait here for your approval. Press Send to deliver
+        it to the customer on WhatsApp, or Skip to ignore it.
       </p>
 
       {loading && <p className="note">Loading messages...</p>}
       {error && <p className="note" style={{ color: "#b00020" }}>{error}</p>}
       {info && <p className="note">{info}</p>}
+
+      <form className="msg-compose" onSubmit={sendOwn}>
+        <b>Write your own message</b>
+        <select value={orderId} onChange={(e) => setOrderId(e.target.value)} required>
+          <option value="">Choose a customer</option>
+          {orders.map((o) => (
+            <option key={o._id} value={o._id}>{o.customer.name} ({o.customer.phone})</option>
+          ))}
+        </select>
+        <textarea value={text} onChange={(e) => setText(e.target.value)} rows={3}
+          maxLength={1000} placeholder="Type your message" required />
+        <button className="msg-check" disabled={sending}>{sending ? "Sending..." : "Send on WhatsApp"}</button>
+      </form>
 
       <div className="msg-list">
         {!loading && messages.length === 0 && <p className="note">No messages waiting.</p>}
@@ -75,7 +117,7 @@ export default function Messages() {
               </div>
               <div className="msg-actions">
                 <button className="skip" onClick={() => handle(m._id, skipMessage, "Message skipped.")}>Skip</button>
-                <button className="send" onClick={() => handle(m._id, sendMessage, "Marked as sent.")}>Send</button>
+                <button className="send" onClick={() => handle(m._id, sendMessage, "Sent on WhatsApp.")}>Send</button>
               </div>
             </section>
           );
