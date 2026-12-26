@@ -9,6 +9,7 @@ import {
   editOrder
 } from "../api.js";
 import { getRole } from "../auth.js";
+import { cleanPkMobile, PHONE_ERROR } from "../phone.js";
 import "./Orders.css";
 
 const statuses = [
@@ -102,6 +103,11 @@ export default function Orders() {
     e.preventDefault();
     setFormError("");
 
+    if (!cleanPkMobile(phone)) {
+      setFormError(PHONE_ERROR);
+      return;
+    }
+
     if (!cakeId) {
       setFormError("Please select a cake");
       return;
@@ -182,13 +188,18 @@ export default function Orders() {
       ? new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16)
       : "";
     setError("");
-    setEditing({ id: order._id, name: order.customer?.name, address: order.address || "", time });
+    setEditing({ id: order._id, name: order.customer?.name, phone: order.customer?.phone || "", address: order.address || "", time });
   }
 
   async function saveEdit(e) {
     e.preventDefault();
+    if (editing.phone && !cleanPkMobile(editing.phone)) {
+      setError(PHONE_ERROR);
+      return;
+    }
     try {
       await editOrder(editing.id, {
+        phone: editing.phone || undefined,
         address: editing.address || undefined,
         deliveryTime: editing.time ? new Date(editing.time).toISOString() : undefined
       });
@@ -231,11 +242,15 @@ export default function Orders() {
         <div className="form-field">
           <label>Phone</label>
           <input
+            type="tel"
             value={phone}
             onChange={e => setPhone(e.target.value)}
-            placeholder="Phone number"
+            placeholder="0300 1234567"
             required
           />
+          {phone && !cleanPkMobile(phone) && (
+            <small style={{ color: "#b00020" }}>{PHONE_ERROR}</small>
+          )}
         </div>
 
         <div className="form-field">
@@ -323,6 +338,11 @@ export default function Orders() {
             <label>Delivery date and time</label>
             <input type="datetime-local" value={editing.time}
               onChange={e => setEditing({ ...editing, time: e.target.value })} />
+          </div>
+          <div className="form-field">
+            <label>Phone</label>
+            <input type="tel" value={editing.phone} placeholder="0300 1234567"
+              onChange={e => setEditing({ ...editing, phone: e.target.value })} />
           </div>
           <div className="form-field full-width">
             <label>Delivery address</label>

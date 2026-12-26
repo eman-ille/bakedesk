@@ -9,6 +9,7 @@ import { calculatePrice } from "../utils/price.js";
 import { notifyOwnerOfDraft } from "../utils/email.js";
 import { sendWhatsApp } from "../utils/whatsapp.js";
 import { botOn } from "../utils/bot.js";
+import { cleanPkMobile, PHONE_ERROR } from "../utils/phone.js";
 
 const router = Router();
 
@@ -43,6 +44,11 @@ const createSchema = z.object({
 
 // CREATE ORDER
 router.post("/", auth, async (req, res) => {
+  // The phone number is used for WhatsApp, so it must be a real mobile number
+  const phone = cleanPkMobile(req.body?.customer?.phone);
+  if (!phone) return res.status(400).json({ error: PHONE_ERROR });
+  req.body.customer.phone = phone;
+
   const { items, customer, deliveryTime, address } =
     createSchema.parse(req.body);
 
@@ -116,10 +122,16 @@ router.get("/", auth, async (req, res) => {
 router.patch("/:id", auth, async (req, res) => {
   if (req.user.role !== "owner") return res.status(403).json({ error: "Owner only" });
   if (!/^[a-f0-9]{24}$/i.test(req.params.id)) return res.status(404).json({ error: "Order not found" });
+  let phone;
+  if (req.body?.phone !== undefined) {
+    phone = cleanPkMobile(req.body.phone);
+    if (!phone) return res.status(400).json({ error: PHONE_ERROR });
+  }
   const data = z.object({
     address: z.string().trim().min(3).max(300).optional(),
     deliveryTime: z.coerce.date().optional(),
   }).parse(req.body);
+  if (phone) data["customer.phone"] = phone;
 
   const order = await Order.findOneAndUpdate(
     { _id: req.params.id, status: { $nin: ["completed", "cancelled"] } },
